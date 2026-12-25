@@ -166,6 +166,8 @@ async function createWindow(): Promise<void> {
   });
 }
 
+app.setName('KANNA');
+
 app.whenReady().then(async () => {
   buildAppMenu();
   await createWindow();

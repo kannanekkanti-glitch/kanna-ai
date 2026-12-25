@@ -116,9 +116,9 @@ npm run build:web
 - **Calendar**: Add overlapping events → verify conflict banner appears. Test device calendar sync after granting permission.
 - **Privacy**: Toggle AI Memory off/on in Settings, add/delete a memory item, and run **Export my data (JSON)**.
 
-## 6. Desktop Apps (macOS & Windows — Electron)
+## 6. Desktop Apps (macOS, Windows & Linux — Electron)
 
-KANNA packages the shared Expo Web SPA (`mobile/dist/`) into native **macOS** (`.dmg` / `.zip` for Apple Silicon & Intel) and **Windows** (`.exe` NSIS installer & portable) apps via Electron:
+KANNA packages the shared Expo Web SPA (`mobile/dist/`) into native **macOS** (`.dmg` / `.zip` for Apple Silicon & Intel), **Windows** (`.exe` NSIS installer & portable), and **Linux** (`.AppImage` & `.deb` for `x64` & `arm64`) apps via Electron:
 
 ```bash
 cd desktop
@@ -129,9 +129,11 @@ npm start
 npm run dist:win
 # Build macOS installers (.dmg + .zip, run on macOS or via GitHub Actions):
 npm run dist:mac
+# Build Linux packages (.AppImage + .deb, run on Linux or via GitHub Actions):
+npm run dist:linux
 ```
 
-A ready-to-use GitHub Actions workflow template is included at `desktop/desktop-build.workflow.yml` — copy it to `.github/workflows/desktop-build.yml` (requires the GitHub `workflow` token scope or uploading via the GitHub web UI) to build both macOS and Windows installers on native runners and download the artifacts.
+A ready-to-use GitHub Actions workflow template is included at `desktop/desktop-build.workflow.yml` — copy it to `.github/workflows/desktop-build.yml` (requires the GitHub `workflow` token scope or uploading via the GitHub web UI) to build macOS, Windows, and Linux installers on native runners and download the artifacts.
 
 ## 7. EAS Build & Deployment (Android & iOS)
 

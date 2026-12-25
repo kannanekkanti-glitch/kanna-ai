@@ -1,4 +1,4 @@
-name: Build Desktop Installers (macOS & Windows)
+name: Build Desktop Installers (macOS, Windows & Linux)
 
 on:
   workflow_dispatch:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [macos-latest, windows-latest, ubuntu-latest]
 
     runs-on: ${{ matrix.os }}
 
@@ -52,6 +52,11 @@ jobs:
         working-directory: desktop
         run: npx electron-builder --win --publish never
 
+      - name: Package Linux installers (.AppImage & .deb)
+        if: runner.os == 'Linux'
+        working-directory: desktop
+        run: npx electron-builder --linux --publish never
+
       - name: Upload macOS artifacts
         if: runner.os == 'macOS'
         uses: actions/upload-artifact@v4
@@ -68,3 +73,12 @@ jobs:
           name: kanna-windows
           path: |
             desktop/release/*.exe
+
+      - name: Upload Linux artifacts
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kanna-linux
+          path: |
+            desktop/release/*.AppImage
+            desktop/release/*.deb
