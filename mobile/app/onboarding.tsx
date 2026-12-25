@@ -1,9 +1,10 @@
 import React, { useRef, useState } from 'react';
 import {
-  Dimensions,
   FlatList,
+  LayoutChangeEvent,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -18,8 +19,6 @@ import { Button } from '@/components/ui/Button';
 import { gradients } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useAppStore } from '@/stores/useAppStore';
-
-const { width } = Dimensions.get('window');
 
 const SLIDES = [
   {
@@ -51,6 +50,7 @@ export default function OnboardingScreen() {
   const setOnboardingSeen = useAppStore((s) => s.setOnboardingSeen);
   const listRef = useRef<FlatList>(null);
   const [index, setIndex] = useState(0);
+  const [containerWidth, setContainerWidth] = useState(375);
 
   const finish = async () => {
     await AsyncStorage.setItem('kanna_onboarding_seen', '1');
@@ -58,80 +58,117 @@ export default function OnboardingScreen() {
     router.replace('/(auth)/login');
   };
 
+  const handleLayout = (e: LayoutChangeEvent) => {
+    const nextWidth = Math.round(e.nativeEvent.layout.width);
+    if (nextWidth > 0 && nextWidth !== containerWidth) {
+      setContainerWidth(nextWidth);
+    }
+  };
+
   const handleScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    const next = Math.round(e.nativeEvent.contentOffset.x / width);
-    setIndex(next);
+    if (containerWidth <= 0) return;
+    const next = Math.round(e.nativeEvent.contentOffset.x / containerWidth);
+    if (next >= 0 && next < SLIDES.length) {
+      setIndex(next);
+    }
+  };
+
+  const goToSlide = (target: number) => {
+    setIndex(target);
+    if (Platform.OS !== 'web') {
+      listRef.current?.scrollToOffset({ offset: target * containerWidth, animated: true });
+    }
   };
 
   const handleNext = () => {
     if (index < SLIDES.length - 1) {
-      listRef.current?.scrollToIndex({ index: index + 1, animated: true });
+      goToSlide(index + 1);
     } else {
-      finish();
+      void finish();
     }
+  };
+
+  const renderSlide = (item: (typeof SLIDES)[number]) => {
+    const Icon = item.icon;
+    return (
+      <View style={[styles.slide, { width: Platform.OS === 'web' ? '100%' : containerWidth }]}>
+        <LinearGradient
+          colors={[...gradients.kannaSoft]}
+          style={[styles.iconHalo, { borderColor: colors.border }]}
+        >
+          <LinearGradient colors={[...gradients.kanna]} style={styles.iconCore}>
+            <Icon size={34} color="#FFFFFF" strokeWidth={1.8} />
+          </LinearGradient>
+        </LinearGradient>
+        <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
+        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{item.subtitle}</Text>
+      </View>
+    );
   };
 
   return (
     <Screen edges={['top', 'bottom']}>
-      <View style={styles.topBar}>
-        <Text style={[styles.brand, { color: colors.textMuted }]}>KANNA</Text>
-        <Pressable onPress={finish} hitSlop={12}>
-          <Text style={[styles.skip, { color: colors.textSecondary }]}>Skip</Text>
-        </Pressable>
-      </View>
-
-      <FlatList
-        ref={listRef}
-        data={SLIDES}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={handleScroll}
-        keyExtractor={(item) => item.key}
-        renderItem={({ item }) => {
-          const Icon = item.icon;
-          return (
-            <View style={[styles.slide, { width }]}>
-              <LinearGradient
-                colors={[...gradients.kannaSoft]}
-                style={[styles.iconHalo, { borderColor: colors.border }]}
-              >
-                <LinearGradient colors={[...gradients.kanna]} style={styles.iconCore}>
-                  <Icon size={34} color="#FFFFFF" strokeWidth={1.8} />
-                </LinearGradient>
-              </LinearGradient>
-              <Text style={[styles.title, { color: colors.text }]}>{item.title}</Text>
-              <Text style={[styles.subtitle, { color: colors.textSecondary }]}>{item.subtitle}</Text>
-            </View>
-          );
-        }}
-      />
-
-      <View style={styles.footer}>
-        <View style={styles.dots}>
-          {SLIDES.map((s, i) => (
-            <View
-              key={s.key}
-              style={[
-                styles.dot,
-                {
-                  width: i === index ? 24 : 6,
-                  backgroundColor: i === index ? colors.accent : colors.border,
-                },
-              ]}
-            />
-          ))}
+      <View style={styles.root} onLayout={handleLayout}>
+        <View style={styles.topBar}>
+          <Text style={[styles.brand, { color: colors.textMuted }]}>KANNA</Text>
+          <Pressable onPress={finish} hitSlop={12}>
+            <Text style={[styles.skip, { color: colors.textSecondary }]}>Skip</Text>
+          </Pressable>
         </View>
-        <Button
-          title={index === SLIDES.length - 1 ? 'Get Started' : 'Continue'}
-          onPress={handleNext}
-        />
+
+        {Platform.OS === 'web' ? (
+          <View style={styles.webSlideContainer}>{renderSlide(SLIDES[index])}</View>
+        ) : (
+          <FlatList
+            ref={listRef}
+            data={SLIDES}
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            onMomentumScrollEnd={handleScroll}
+            keyExtractor={(item) => item.key}
+            getItemLayout={(_, i) => ({
+              length: containerWidth,
+              offset: containerWidth * i,
+              index: i,
+            })}
+            renderItem={({ item }) => renderSlide(item)}
+          />
+        )}
+
+        <View style={styles.footer}>
+          <View style={styles.dots}>
+            {SLIDES.map((s, i) => (
+              <Pressable
+                key={s.key}
+                onPress={() => goToSlide(i)}
+                hitSlop={8}
+                accessibilityLabel={`Go to slide ${i + 1}`}
+              >
+                <View
+                  style={[
+                    styles.dot,
+                    {
+                      width: i === index ? 24 : 6,
+                      backgroundColor: i === index ? colors.accent : colors.border,
+                    },
+                  ]}
+                />
+              </Pressable>
+            ))}
+          </View>
+          <Button
+            title={index === SLIDES.length - 1 ? 'Get Started' : 'Continue'}
+            onPress={handleNext}
+          />
+        </View>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -141,6 +178,11 @@ const styles = StyleSheet.create({
   },
   brand: { fontSize: 12, fontWeight: '700', letterSpacing: 3 },
   skip: { fontSize: 14, fontWeight: '500' },
+  webSlideContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   slide: {
     flex: 1,
     alignItems: 'center',
