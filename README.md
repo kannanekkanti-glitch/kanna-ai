@@ -116,7 +116,24 @@ npm run build:web
 - **Calendar**: Add overlapping events → verify conflict banner appears. Test device calendar sync after granting permission.
 - **Privacy**: Toggle AI Memory off/on in Settings, add/delete a memory item, and run **Export my data (JSON)**.
 
-## 5. EAS Build & Deployment (Android & iOS)
+## 6. Desktop Apps (macOS & Windows — Electron)
+
+KANNA packages the shared Expo Web SPA (`mobile/dist/`) into native **macOS** (`.dmg` / `.zip` for Apple Silicon & Intel) and **Windows** (`.exe` NSIS installer & portable) apps via Electron:
+
+```bash
+cd desktop
+npm install
+# Run locally in a native desktop window (reads ../mobile/dist):
+npm start
+# Build Windows installers (.exe installer + portable):
+npm run dist:win
+# Build macOS installers (.dmg + .zip, run on macOS or via GitHub Actions):
+npm run dist:mac
+```
+
+A ready-to-use GitHub Actions workflow template is included at `desktop/desktop-build.workflow.yml` — copy it to `.github/workflows/desktop-build.yml` (requires the GitHub `workflow` token scope or uploading via the GitHub web UI) to build both macOS and Windows installers on native runners and download the artifacts.
+
+## 7. EAS Build & Deployment (Android & iOS)
 
 ```bash
 npm install -g eas-cli

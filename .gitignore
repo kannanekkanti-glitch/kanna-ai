@@ -8,5 +8,7 @@ backend/dist/
 backend/.env
 mobile/.env
 mobile/.expo/
+desktop/dist/
+desktop/release/
 *.log
 .DS_Store

@@ -1,0 +1,70 @@
+name: Build Desktop Installers (macOS & Windows)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build-desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install mobile dependencies
+        working-directory: mobile
+        run: npm install --legacy-peer-deps
+
+      - name: Export Expo Web SPA bundle
+        working-directory: mobile
+        env:
+          EXPO_NO_TELEMETRY: '1'
+        run: npm run build:web
+
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install
+
+      - name: Typecheck & compile Electron main process
+        working-directory: desktop
+        run: npm run build:main
+
+      - name: Package macOS installers (.dmg & .zip)
+        if: runner.os == 'macOS'
+        working-directory: desktop
+        run: npx electron-builder --mac --publish never
+
+      - name: Package Windows installers (.exe & portable)
+        if: runner.os == 'Windows'
+        working-directory: desktop
+        run: npx electron-builder --win --publish never
+
+      - name: Upload macOS artifacts
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kanna-macos
+          path: |
+            desktop/release/*.dmg
+            desktop/release/*.zip
+
+      - name: Upload Windows artifacts
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: kanna-windows
+          path: |
+            desktop/release/*.exe

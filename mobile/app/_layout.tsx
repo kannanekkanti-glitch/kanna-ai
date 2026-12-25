@@ -123,7 +123,7 @@ export default function RootLayout() {
         style={[
           styles.appShell,
           Platform.OS === 'web' && {
-            maxWidth: 680,
+            maxWidth: 820,
             width: '100%',
             alignSelf: 'center',
             borderLeftWidth: 1,
