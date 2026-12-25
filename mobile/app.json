@@ -1,0 +1,73 @@
+{
+  "expo": {
+    "name": "KANNA",
+    "slug": "kanna-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "kanna",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.kanna.app",
+      "usesAppleSignIn": true,
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Use Face ID to quickly unlock KANNA.",
+        "NSMicrophoneUsageDescription": "KANNA uses the microphone for voice commands and voice-to-text notes.",
+        "NSSpeechRecognitionUsageDescription": "KANNA uses speech recognition to transcribe your voice into tasks, notes, and AI prompts.",
+        "NSCalendarsUsageDescription": "KANNA reads and creates calendar events when you enable native calendar sync.",
+        "NSCameraUsageDescription": "Take photos of notes or documents to analyze with KANNA AI.",
+        "NSPhotoLibraryUsageDescription": "Attach images from your library to KANNA AI chats and notes."
+      }
+    },
+    "android": {
+      "package": "com.kanna.app",
+      "edgeToEdgeEnabled": true,
+      "permissions": [
+        "USE_BIOMETRIC",
+        "USE_FINGERPRINT",
+        "RECORD_AUDIO",
+        "READ_CALENDAR",
+        "WRITE_CALENDAR",
+        "CAMERA",
+        "RECEIVE_BOOT_COMPLETED",
+        "VIBRATE",
+        "POST_NOTIFICATIONS"
+      ]
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-apple-authentication",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow KANNA to unlock your workspace with Face ID."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#7C3AED"
+        }
+      ],
+      [
+        "expo-calendar",
+        {
+          "calendarPermission": "Allow KANNA to sync your device calendar events."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow KANNA to listen for voice commands and voice notes.",
+          "speechRecognitionPermission": "Allow KANNA to transcribe your speech."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
