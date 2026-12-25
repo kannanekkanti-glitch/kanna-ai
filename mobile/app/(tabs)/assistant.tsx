@@ -3,7 +3,6 @@ import {
   Alert,
   FlatList,
   Pressable,
-  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -37,7 +36,8 @@ import { useTheme } from '@/hooks/useTheme';
 import { useAppStore } from '@/stores/useAppStore';
 import { supabase } from '@/lib/supabase';
 import { apiRequest, streamKannaChat, summarizePdf } from '@/lib/api';
-import { haptics, uuid } from '@/lib/utils';
+import { haptics, shareText, uuid } from '@/lib/utils';
+import { startVoiceRecognition } from '@/lib/voice';
 import { ChatMessage, ChatSession, ProposedAction } from '@/types/models';
 
 const SUGGESTIONS = [
@@ -298,26 +298,9 @@ export default function AssistantScreen() {
   };
 
   const handleVoiceInput = () => {
-    try {
-      // Dynamic require so Expo Go users don't crash if dev client module isn't linked
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const speechRec = require('expo-speech-recognition');
-      if (!speechRec?.ExpoSpeechRecognitionModule) {
-        throw new Error('Unavailable');
-      }
-      speechRec.ExpoSpeechRecognitionModule.requestPermissionsAsync().then((perm: { granted: boolean }) => {
-        if (!perm.granted) {
-          Alert.alert('Microphone permission', 'Enable microphone access in Settings.');
-          return;
-        }
-        speechRec.ExpoSpeechRecognitionModule.start({ lang: 'en-US', interimResults: false });
-      });
-    } catch {
-      Alert.alert(
-        'Native Voice Input',
-        'Voice recognition requires an EAS native development build (expo-speech-recognition). You can use your keyboard dictation mic in the meantime.'
-      );
-    }
+    startVoiceRecognition((transcript) => {
+      setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+    });
   };
 
   const toggleSpeak = (msg: ChatMessage) => {
@@ -489,7 +472,7 @@ export default function AssistantScreen() {
                   <Pressable onPress={() => Clipboard.setStringAsync(item.content)} hitSlop={8}>
                     <Copy size={14} color={colors.textMuted} />
                   </Pressable>
-                  <Pressable onPress={() => Share.share({ message: item.content })} hitSlop={8}>
+                  <Pressable onPress={() => shareText(item.content, 'KANNA AI')} hitSlop={8}>
                     <Share2 size={14} color={colors.textMuted} />
                   </Pressable>
                   <Pressable onPress={() => toggleSpeak(item)} hitSlop={8}>

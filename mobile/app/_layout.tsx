@@ -1,6 +1,6 @@
 import '../global.css';
 import React, { useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -78,7 +78,11 @@ export default function RootLayout() {
     });
 
     const appSub = AppState.addEventListener('change', (nextState) => {
-      if (nextState === 'background' && useAppStore.getState().profile?.biometric_lock_enabled) {
+      if (
+        Platform.OS !== 'web' &&
+        nextState === 'background' &&
+        useAppStore.getState().profile?.biometric_lock_enabled
+      ) {
         setBiometricUnlocked(false);
       }
     });
@@ -110,10 +114,24 @@ export default function RootLayout() {
 
   if (!ready) return null;
 
-  const needsLock = Boolean(session && profile?.biometric_lock_enabled && !biometricUnlocked);
+  const needsLock =
+    Platform.OS !== 'web' && Boolean(session && profile?.biometric_lock_enabled && !biometricUnlocked);
 
   return (
     <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.bg }}>
+      <View
+        style={[
+          styles.appShell,
+          Platform.OS === 'web' && {
+            maxWidth: 680,
+            width: '100%',
+            alignSelf: 'center',
+            borderLeftWidth: 1,
+            borderRightWidth: 1,
+            borderColor: colors.borderSubtle,
+          },
+        ]}
+      >
       <Stack
         screenOptions={{
           headerShown: false,
@@ -132,6 +150,7 @@ export default function RootLayout() {
         <Stack.Screen name="intelligence" options={{ animation: 'slide_from_right' }} />
         <Stack.Screen name="settings" options={{ animation: 'slide_from_right' }} />
       </Stack>
+      </View>
 
       {needsLock ? (
         <View style={[styles.lockOverlay, { backgroundColor: colors.bg }]}>
@@ -159,6 +178,9 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
+  appShell: {
+    flex: 1,
+  },
   lockOverlay: {
     ...StyleSheet.absoluteFillObject,
     alignItems: 'center',

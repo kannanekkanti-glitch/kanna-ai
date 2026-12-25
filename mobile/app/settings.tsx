@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import {
   Alert,
+  Platform,
   Pressable,
   ScrollView,
-  Share,
   StyleSheet,
   Switch,
   Text,
@@ -22,7 +22,7 @@ import { useAppStore } from '@/stores/useAppStore';
 import { supabase } from '@/lib/supabase';
 import { apiRequest } from '@/lib/api';
 import { requestNotificationPermissions, scheduleDailyBriefing } from '@/lib/notifications';
-import { haptics } from '@/lib/utils';
+import { confirmAction, exportJsonFile, haptics } from '@/lib/utils';
 
 export default function SettingsScreen() {
   const colors = useTheme();
@@ -52,6 +52,10 @@ export default function SettingsScreen() {
   }, [userId]);
 
   const toggleBiometric = async (next: boolean) => {
+    if (next && Platform.OS === 'web') {
+      Alert.alert('Mobile only', 'Biometric lock is available on Android and iOS devices.');
+      return;
+    }
     if (next) {
       const ok =
         (await LocalAuthentication.hasHardwareAsync()) &&
@@ -112,7 +116,7 @@ export default function SettingsScreen() {
     setExporting(true);
     try {
       const data = await apiRequest<Record<string, unknown>>('/api/account/export');
-      await Share.share({ message: JSON.stringify(data, null, 2), title: 'KANNA Data Export' });
+      await exportJsonFile(data, 'kanna-data-export.json');
     } catch (err) {
       Alert.alert('Export failed', err instanceof Error ? err.message : 'Check backend setup.');
     } finally {
@@ -121,25 +125,19 @@ export default function SettingsScreen() {
   };
 
   const handleDeleteAccount = () => {
-    Alert.alert(
+    confirmAction(
       'Delete account?',
       'This permanently deletes your KANNA profile, tasks, notes, events, and chats. This action cannot be undone.',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Delete permanently',
-          style: 'destructive',
-          onPress: async () => {
-            try {
-              await apiRequest('/api/account', { method: 'DELETE' });
-              await supabase.auth.signOut();
-              router.replace('/(auth)/login');
-            } catch (err) {
-              Alert.alert('Delete failed', err instanceof Error ? err.message : 'Try again.');
-            }
-          },
-        },
-      ]
+      'Delete permanently',
+      async () => {
+        try {
+          await apiRequest('/api/account', { method: 'DELETE' });
+          await supabase.auth.signOut();
+          router.replace('/(auth)/login');
+        } catch (err) {
+          Alert.alert('Delete failed', err instanceof Error ? err.message : 'Try again.');
+        }
+      }
     );
   };
 

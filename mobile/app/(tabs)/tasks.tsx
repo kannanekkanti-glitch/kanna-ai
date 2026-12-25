@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -461,6 +462,11 @@ export default function TasksScreen() {
                   </Text>
                 ) : null}
               </View>
+              {Platform.OS === 'web' ? (
+                <Pressable onPress={() => deleteTask(item)} hitSlop={8} accessibilityLabel="Delete task">
+                  <Trash2 size={16} color={colors.textMuted} />
+                </Pressable>
+              ) : null}
             </Pressable>
           </Swipeable>
         )}

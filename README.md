@@ -93,7 +93,18 @@ cp .env.example .env
 npm install
 npm run typecheck
 npx expo start
+# Or run in a web browser:
+npm run web
+# Export static SPA web bundle to mobile/dist/:
+npm run build:web
 ```
+
+> **Cross-platform support (iOS, Android & Web):** Platform-specific adapters under `mobile/lib/` automatically keep web builds clean:
+> - `supabase.web.ts` (uses browser `localStorage` + OAuth URL session detection; native uses encrypted `LargeSecureStore`)
+> - `sqlite.web.ts` (uses `localStorage` offline queue; native uses `expo-sqlite`)
+> - `notifications.web.ts` (uses Web Notifications API; native uses `expo-notifications`)
+> - `voice.web.ts` (uses Web Speech API in Chrome/Edge/Safari; native uses `expo-speech-recognition` in EAS dev builds)
+> - Native-only device APIs (Face ID/fingerprint lock, device calendar import, Apple Sign-In) gracefully degrade on web.
 
 > **Note on Native Development Builds**: `expo-speech-recognition`, `expo-local-authentication` (Face ID), `expo-apple-authentication`, and native push notifications require a native development build rather than Expo Go.
 

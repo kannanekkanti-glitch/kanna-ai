@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { Screen } from '@/components/ui/Screen';
@@ -29,6 +29,10 @@ export default function ProfileSetupScreen() {
   const [loading, setLoading] = useState(false);
 
   const toggleBiometric = async (next: boolean) => {
+    if (next && Platform.OS === 'web') {
+      Alert.alert('Mobile only', 'Face ID and fingerprint lock are available on Android & iOS.');
+      return;
+    }
     if (next) {
       const hasHardware = await LocalAuthentication.hasHardwareAsync();
       const enrolled = await LocalAuthentication.isEnrolledAsync();

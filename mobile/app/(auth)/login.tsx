@@ -57,13 +57,16 @@ export default function LoginScreen() {
       return;
     }
     try {
-      const redirectTo = Linking.createURL('/(tabs)');
+      const redirectTo =
+        Platform.OS === 'web' && typeof window !== 'undefined'
+          ? window.location.origin
+          : Linking.createURL('/(tabs)');
       const { data, error: oauthErr } = await supabase.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo, skipBrowserRedirect: true },
+        options: { redirectTo, skipBrowserRedirect: Platform.OS !== 'web' },
       });
       if (oauthErr) throw oauthErr;
-      if (data.url) {
+      if (Platform.OS !== 'web' && data.url) {
         const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
         if (result.type === 'success' && result.url) {
           const url = new URL(result.url);

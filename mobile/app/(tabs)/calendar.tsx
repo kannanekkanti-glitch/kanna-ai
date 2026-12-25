@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   Alert,
   FlatList,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -185,6 +186,13 @@ export default function CalendarScreen() {
 
   const handleSyncDeviceCalendar = async () => {
     if (!userId) return;
+    if (Platform.OS === 'web') {
+      Alert.alert(
+        'Mobile only',
+        'Native device calendar sync is available on Android and iOS. Use Google Calendar sync on web.'
+      );
+      return;
+    }
     try {
       const { status } = await ExpoCalendar.requestCalendarPermissionsAsync();
       if (status !== 'granted') {
